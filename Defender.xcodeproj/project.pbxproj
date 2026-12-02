@@ -7,13 +7,26 @@
 	objects = {
 
 /* Begin PBXFileReference section */
-		342323322F9E1FA800BE1161 /* SwiftUIGame.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SwiftUIGame.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		342323322F9E1FA800BE1161 /* Defender.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Defender.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		34360B7730BE2AFE004D0824 /* Exceptions for "Defender" folder in "Defender" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 342323312F9E1FA800BE1161 /* Defender */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		342323342F9E1FA800BE1161 /* SwiftUIGame */ = {
+		342323342F9E1FA800BE1161 /* Defender */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = SwiftUIGame;
+			exceptions = (
+				34360B7730BE2AFE004D0824 /* Exceptions for "Defender" folder in "Defender" target */,
+			);
+			path = Defender;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -32,7 +45,7 @@
 		342323292F9E1FA800BE1161 = {
 			isa = PBXGroup;
 			children = (
-				342323342F9E1FA800BE1161 /* SwiftUIGame */,
+				342323342F9E1FA800BE1161 /* Defender */,
 				342323332F9E1FA800BE1161 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -40,7 +53,7 @@
 		342323332F9E1FA800BE1161 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				342323322F9E1FA800BE1161 /* SwiftUIGame.app */,
+				342323322F9E1FA800BE1161 /* Defender.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -48,9 +61,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		342323312F9E1FA800BE1161 /* SwiftUIGame */ = {
+		342323312F9E1FA800BE1161 /* Defender */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 3423233D2F9E1FAB00BE1161 /* Build configuration list for PBXNativeTarget "SwiftUIGame" */;
+			buildConfigurationList = 3423233D2F9E1FAB00BE1161 /* Build configuration list for PBXNativeTarget "Defender" */;
 			buildPhases = (
 				3423232E2F9E1FA800BE1161 /* Sources */,
 				3423232F2F9E1FA800BE1161 /* Frameworks */,
@@ -61,13 +74,13 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				342323342F9E1FA800BE1161 /* SwiftUIGame */,
+				342323342F9E1FA800BE1161 /* Defender */,
 			);
-			name = SwiftUIGame;
+			name = Defender;
 			packageProductDependencies = (
 			);
 			productName = SwiftUIGame;
-			productReference = 342323322F9E1FA800BE1161 /* SwiftUIGame.app */;
+			productReference = 342323322F9E1FA800BE1161 /* Defender.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -85,7 +98,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 3423232D2F9E1FA800BE1161 /* Build configuration list for PBXProject "SwiftUIGame" */;
+			buildConfigurationList = 3423232D2F9E1FA800BE1161 /* Build configuration list for PBXProject "Defender" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -99,7 +112,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				342323312F9E1FA800BE1161 /* SwiftUIGame */,
+				342323312F9E1FA800BE1161 /* Defender */,
 			);
 		};
 /* End PBXProject section */
@@ -256,17 +269,19 @@
 				DEVELOPMENT_TEAM = 9GZ8FVR7LN;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Defender/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.arcade-games";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.jaypeeff.SwiftUIGame;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jaypeeff.Defender;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -288,17 +303,19 @@
 				DEVELOPMENT_TEAM = 9GZ8FVR7LN;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Defender/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.arcade-games";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.jaypeeff.SwiftUIGame;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jaypeeff.Defender;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -313,7 +330,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		3423232D2F9E1FA800BE1161 /* Build configuration list for PBXProject "SwiftUIGame" */ = {
+		3423232D2F9E1FA800BE1161 /* Build configuration list for PBXProject "Defender" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				3423233B2F9E1FAB00BE1161 /* Debug */,
@@ -322,7 +339,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		3423233D2F9E1FAB00BE1161 /* Build configuration list for PBXNativeTarget "SwiftUIGame" */ = {
+		3423233D2F9E1FAB00BE1161 /* Build configuration list for PBXNativeTarget "Defender" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				3423233E2F9E1FAB00BE1161 /* Debug */,
