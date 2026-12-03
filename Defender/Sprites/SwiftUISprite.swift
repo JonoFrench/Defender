@@ -9,16 +9,6 @@ import Foundation
 import SwiftUI
 import Combine
 
-protocol Animatable {
-    func animate()
-    func setImages()
-}
-
-protocol Moveable {
-    func move()
-    func setImages()
-}
-
 class SwiftUISprite:ObservableObject {
 ///Lifecycle
     var id = UUID()

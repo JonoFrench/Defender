@@ -24,8 +24,11 @@ class GameManager {
         Int.random(in: 0...100) < probability
     }
     let yesno: (Bool) -> String = { b in b ? "Yes" : "No" }
-    
+    //Players
     var ship:Ship?
+    private(set) var humanoidArray: HumanoidArray = HumanoidArray()
+
+    
     var motion = MotionManager()
     var lastTimestamp:CFTimeInterval = 0
     var dt = 0.0
@@ -48,18 +51,28 @@ class GameManager {
 
     var facingRight = true
     var targetShipX: CGFloat = 0
-    let pixelWidth: CGFloat = 2.0
+//    let pixelWidth: CGFloat = 2.0
 
     // Terrain
     let altitudes = DefenderTerrain.generate()
     //let altitudes = DefenderTerrain.generateTestTerrain()
     var terrainBaseline: CGFloat = 260
-    
+    var worldWidth:CGFloat = 0
     var playerWorldX: CGFloat = 0
     var worldOffset: CGFloat = 0
     var cameraOffsetX: CGFloat = 0
     var terrainSpeed: CGFloat = 0
+    var wrappedCameraOffsetX2: CGFloat {
+        let worldWidth = CGFloat(altitudes.count) * metrics!.pixelWidth
 
+        return cameraOffsetX.truncatingRemainder(
+            dividingBy: worldWidth
+        )
+    }
+    var wrappedCameraOffsetX: CGFloat {
+        cameraOffsetX.truncatingRemainder(dividingBy: metrics!.worldWidth)
+    }
+    
     var accelerationScale: CGFloat = 1000
     var maxSpeed: CGFloat = 300
     var damping: CGFloat = 0.985
@@ -87,6 +100,7 @@ class GameManager {
     
     ///Start the game, make sure everything is set to go in here.
     func start() {
+        metrics!.setWorld(altitudes: altitudes.count, pixelWidth: 2.0)
         if let metrics {
             playerWorldX = metrics.width * 0.25
             maxOffset = metrics.height  - 60
@@ -101,8 +115,9 @@ class GameManager {
             horizontalMaxSpeed = 450
             facingRight = true
             worldOffset = 0
-            
+            worldWidth = CGFloat((altitudes.count)) * metrics.pixelWidth
             ship = Ship(position: CGPoint(x: playerWorldX, y: metrics.centerY), metrics: metrics)
+            humanoidArray.spawn(metrics: metrics, worldWidth: worldWidth)
             motion.calibrate()
 
         }
@@ -148,6 +163,7 @@ class GameManager {
                     updateShipExplosion(deltaTime: dt)
                 }
                 ship.updateThrust()
+                humanoidArray.updatePositions(wrappedCameraOffsetX: wrappedCameraOffsetX)
             }
         }
     }
@@ -208,32 +224,6 @@ class GameManager {
                 copysign(normalised, tilt)
             )
         }
-        
-        // Acceleration
-        let acceleration = input * accelerationScale
-
-        terrainSpeed += acceleration * dt
-
-        // Frame-rate independent damping
-        terrainSpeed *= pow(damping, Double(dt * 60))
-
-        // Limit speed
-        terrainSpeed *= CGFloat(
-            pow(Double(damping), Double(dt * 60))
-        )
-        // Move through the terrain
-        worldOffset += terrainSpeed * dt
-
-        // Wrap around terrain data
-        let worldWidth = CGFloat(altitudes.count)
-
-        worldOffset = worldOffset.truncatingRemainder(
-            dividingBy: worldWidth
-        )
-
-        if worldOffset < 0 {
-            worldOffset += worldWidth
-        }
     }
     
 
@@ -250,19 +240,20 @@ class GameManager {
         // Activate thrust when the player is steering
         ship.setThrust(active: abs(input) > 0.1)
         
-        if input > 0.1 {
+        // Face the direction we're actually travelling
+        if input > 0 {
             facingRight = true
-        } else if input < -0.1 {
+        } else if input < 0 {
             facingRight = false
         }
-        
+
         // Preferred ship position on screen
         targetShipX = facingRight
             ? screenWidth * 0.25
             : screenWidth * 0.75
 
         horizontalVelocity += input * horizontalAcceleration * dt
-
+        
         // Damping
         horizontalVelocity *= pow(
             horizontalDamping,
@@ -275,9 +266,16 @@ class GameManager {
             min(horizontalMaxSpeed, horizontalVelocity)
         )
 
+        
+        if input != 0 && horizontalVelocity != 0 &&
+            input.sign != horizontalVelocity.sign {
+            horizontalVelocity *= 0.85
+        }
+
+
+        
         // Update actual world position
         playerWorldX += horizontalVelocity * dt
-
 
         // Desired camera position
         let desiredCameraOffset = playerWorldX - targetShipX
@@ -295,15 +293,12 @@ class GameManager {
         // Update camera
         cameraOffsetX += cameraMovement
 
-        // Update terrain by the actual camera movement
-        worldOffset += cameraMovement / pixelWidth
+        // Update terrain
+        worldOffset += cameraMovement / metrics!.pixelWidth
 
-        // Wrap terrain
         let worldWidth = CGFloat(altitudes.count)
 
-        worldOffset = worldOffset.truncatingRemainder(
-            dividingBy: worldWidth
-        )
+        worldOffset = worldOffset.truncatingRemainder(dividingBy: worldWidth)
 
         if worldOffset < 0 {
             worldOffset += worldWidth
@@ -311,6 +306,7 @@ class GameManager {
 
         // Update ship screen position
         ship.position.x = playerWorldX - cameraOffsetX
+
         
 //        print(
 //            "Velocity:", horizontalVelocity,
@@ -318,6 +314,20 @@ class GameManager {
 //            "Terrain:", worldOffset
 //        )
     }
+    
+//    func screenPosition(for character: SpritePhysics) -> CGPoint {
+//        var x = character.worldPosition.x - cameraOffsetX
+//
+//        let worldWidth = CGFloat(altitudes.count) * metrics!.pixelWidth
+//
+//        if x < -worldWidth / 2 {
+//            x += worldWidth
+//        } else if x > worldWidth / 2 {
+//            x -= worldWidth
+//        }
+//
+//        return CGPoint(x: x, y: character.worldPosition.y)
+//    }
     
     func fire(){
         if let ship {

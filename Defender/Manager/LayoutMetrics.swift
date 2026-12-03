@@ -33,7 +33,11 @@ struct LayoutMetrics {
     let bottomBarHeight: CGFloat
     let horizontalPadding: CGFloat
     let verticalPadding: CGFloat
-    
+
+    var pixelWidth: CGFloat = 2.0
+    var altitudes: Int = 1024
+    var worldWidth:CGFloat = 0
+
     init(size: CGSize, safeArea: EdgeInsets, idiom: UIUserInterfaceIdiom = UIDevice.current.userInterfaceIdiom) {
         self.size = size
         self.safeArea = safeArea
@@ -73,6 +77,12 @@ struct LayoutMetrics {
             self.horizontalPadding = 14
             self.verticalPadding = 8
         }
+    }
+    
+    mutating func setWorld(altitudes:Int,pixelWidth:CGFloat) {
+        self.pixelWidth = pixelWidth
+        self.altitudes = altitudes
+        self.worldWidth = CGFloat(altitudes) * pixelWidth
     }
 }
 

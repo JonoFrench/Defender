@@ -61,8 +61,8 @@ struct DefenderTerrain {
             // Small hill at the end
             let endHill = 35.0 * exp(-pow((x - 0.94) / 0.025, 2))
 
-            //let altitude = 224.0 + startHill + mainMountain + endHill
-            let altitude = 224.0 + startHill //+ mainMountain + endHill
+            let altitude = 224.0 + startHill + mainMountain + endHill
+            //let altitude = 224.0 + startHill //+ mainMountain + endHill
 
             return UInt8(max(0, min(255, Int(altitude))))
         }

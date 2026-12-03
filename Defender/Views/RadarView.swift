@@ -32,9 +32,9 @@ struct RadarView: View {
 //            let samplesPerPixel = CGFloat(count) / size.width
 
             // Visible portion of the main terrain
-             let visibleSamples = metrics.width / manager.pixelWidth
+             let visibleSamples = metrics.width / metrics.pixelWidth
 
-             let markerWidth = visibleSamples /
+             let markerWidth = ((visibleSamples / 100) * 80) /
                  CGFloat(count) * size.width
 
              let markerX = (size.width - markerWidth) / 2
@@ -76,7 +76,67 @@ struct RadarView: View {
                 with: .color(.brown),
                 lineWidth: 1
             )
+            
+            drawHumanoids()
 
+            func drawHumanoidsx() {
+                for humanoid in manager.humanoidArray.humanoids {
+                    let point = humanoid.radarPosition(
+                        offset: offset,
+                        markerX: markerX,
+                        radarSize: size
+                    )
+
+                    let rect = CGRect(
+                        x: point.x - 3,
+                        y: size.height / 2 - 3,
+                        width: 6,
+                        height: 6
+                    )
+
+                    context.fill(
+                        Path(ellipseIn: rect),
+                        with: .color(.green)
+                    )
+                }
+            }
+            func drawHumanoids(){
+                for humanoid in manager.humanoidArray.humanoids {
+                    let point = humanoid.radarPosition(
+                        offset: offset,
+                        markerX: markerX,
+                        radarSize: size
+                    )
+                    let humanoidMinY: CGFloat = 84
+                    let humanoidMaxY: CGFloat = 350
+
+                    let normalisedY = (
+                        humanoid.worldPosition.y - humanoidMinY
+                    ) / (humanoidMaxY - humanoidMinY)
+
+                    let radarY = normalisedY * size.height
+                    //let radarY = size.height * 0.9
+                     //   + (humanoid.worldPosition.y - 224) * 0.25
+//                    let humanoidY = radarY(humanoid.worldPosition.y)
+//                    let humanoidY = verticalCentre
+//                        + (humanoid.worldPosition.y - 224) * verticalScale
+
+                    
+                    
+                    let rect = CGRect(
+                        x: point.x - 1,
+                        y: radarY - 2,
+                        width: 2,
+                        height: 4
+                    )
+
+                    context.fill(Path(ellipseIn: rect), with: .color(.green))
+                    
+//                    print("Radar:", point.x, "World:", humanoid.worldPosition.x,
+//                          "Offset:", offset, "Marker:", markerX)
+                }
+                
+            }
             
             // Draw the viewport marker
             func drawMarker(at x: CGFloat, width: CGFloat) {

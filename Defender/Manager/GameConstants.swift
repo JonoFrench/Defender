@@ -8,6 +8,24 @@
 import Foundation
 import CoreGraphics
 
+protocol Animatable {
+    func animate()
+    func setImages()
+}
+
+protocol Moveable {
+    func move()
+    func setImages()
+}
+
+protocol Arrayable {
+    func move(dt:TimeInterval)
+    func remove(id:UUID)
+    func add(position: CGPoint,metrics:LayoutMetrics)
+    func reset()
+}
+
+
 public enum GameState {
     case intro,playing,gameover
 }
@@ -47,7 +65,7 @@ public enum GameConstants {
         public static let Ship = CGSize(width: 48, height: 24)
         public static let Pod = CGSize(width: 32, height: 32)
         public static let Lander = CGSize(width: 36, height: 36)
-        public static let Mutant = CGSize(width: 48, height: 24)
+        public static let Mutant = CGSize(width: 24, height: 12)
         public static let Baiter = CGSize(width: 48, height: 24)
         public static let Humanoid = CGSize(width: 16, height: 32)
         public static let Bomber = CGSize(width: 32, height: 32)

@@ -12,7 +12,7 @@ import SwiftUI
 struct TerrainView: View {
     @Environment(GameManager.self) var manager
 
-    private let pixelWidth: CGFloat = 2
+    //private let pixelWidth: CGFloat = 2
     private let verticalScale: CGFloat = 1
     private var baseline: CGFloat {
         manager.terrainBaseline
@@ -32,13 +32,9 @@ struct TerrainView: View {
             let fraction = offset - CGFloat(firstSample)
 
             let visibleSamples = Int(
-                ceil(size.width / pixelWidth)
+                ceil(size.width / manager.metrics!.pixelWidth)
             ) + 2
 
-//            func terrainY(_ altitude: UInt8) -> CGFloat {
-//                baseline -
-//                CGFloat(Int(altitude) - 224) * verticalScale
-//            }
             func terrainY(_ altitude: UInt8) -> CGFloat {
                 baseline + CGFloat(Int(altitude) - 224) * verticalScale
             }
@@ -47,10 +43,11 @@ struct TerrainView: View {
             let firstIndex = (
                 firstSample % count + count
             ) % count
+//            print("Terrain camera:", offset * manager.metrics!.pixelWidth)
 
             path.move(
                 to: CGPoint(
-                    x: -fraction * pixelWidth,
+                    x: -fraction * manager.metrics!.pixelWidth,
                     y: terrainY(terrain[firstIndex])
                 )
             )
@@ -63,7 +60,7 @@ struct TerrainView: View {
                     sample % count + count
                 ) % count
 
-                let x = (CGFloat(step) - fraction) * pixelWidth
+                let x = (CGFloat(step) - fraction) * manager.metrics!.pixelWidth
 
                 let previousSample = sample - 1
 
