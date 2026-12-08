@@ -9,7 +9,8 @@ import SwiftUI
 
 struct DefenderDebugView: View {
 
-    @Environment(GameManager.self) var manager
+    @EnvironmentObject var manager: GameManager
+//    @Environment(GameManager.self) var manager
     var body: some View {
 
         VStack(alignment: .leading, spacing: 5) {
@@ -17,9 +18,10 @@ struct DefenderDebugView: View {
             Text("DEBUG")
                 .foregroundStyle(.yellow)
 
-            Text("PITCH: \(manager.motion.pitch, specifier: "%.3f")")
-            Text("ROLL: \(manager.motion.roll, specifier: "%.3f")")
+//            Text("PITCH: \(manager.motion.pitch, specifier: "%.3f")")
+//            Text("ROLL: \(manager.motion.roll, specifier: "%.3f")")
 
+            Text("SHIP Y: \(manager.ship!.position.y)")
             Text("SPEED: \(manager.terrainSpeed, specifier: "%.2f")")
 
             Text("OFFSET: \(manager.worldOffset, specifier: "%.2f")")

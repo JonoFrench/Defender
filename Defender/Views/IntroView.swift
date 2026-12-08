@@ -8,7 +8,8 @@
 import SwiftUI
 
 struct IntroView: View {
-    @Environment(GameManager.self) var manager
+//    @Environment(GameManager.self) var manager
+    @EnvironmentObject var manager: GameManager
     @Environment(\.layoutMetrics) private var metrics
     let yesno: (Bool) -> String = { b in b ? "Yes" : "No" }
     var body: some View {

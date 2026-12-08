@@ -10,7 +10,8 @@ import SwiftUI
 
 struct DefenderHUD: View {
 
-    @Environment(GameManager.self) var manager
+//    @Environment(GameManager.self) var manager
+    @EnvironmentObject var manager: GameManager
     @Environment(\.layoutMetrics) private var metrics
 
     @AppStorage("defenderHighScore") private var highScore = 0
@@ -39,8 +40,7 @@ struct DefenderHUD: View {
                 }.frame(width: sideWidth)
 
                 HUDPanel {
-                    RadarView()
-//                        .frame(height: 42)
+                    RadarView(humanoidArray: manager.humanoidArray, landerArray: manager.landerArray, mutantArray: manager.mutantArray)
                 }
                 .frame(width: sideWidth * 2.5)
 
@@ -80,7 +80,7 @@ struct HUDPanel<Content: View>: View {
     var body: some View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(8)
+            .padding(2)
             .overlay {
                 Rectangle()
                     .stroke(.blue, lineWidth: 2)
@@ -90,7 +90,8 @@ struct HUDPanel<Content: View>: View {
 
 struct LivesView: View {
 
-    @Environment(GameManager.self) var manager
+//    @Environment(GameManager.self) var manager
+    @EnvironmentObject var manager: GameManager
     @Environment(\.layoutMetrics) private var metrics
 
     var body: some View {
@@ -109,7 +110,8 @@ struct LivesView: View {
 }
 
 struct BombsView: View {
-    @Environment(GameManager.self) var manager
+    @EnvironmentObject var manager: GameManager
+//    @Environment(GameManager.self) var manager
     @Environment(\.layoutMetrics) private var metrics
     var body: some View {
             VStack(alignment: .center, spacing: 0) {
@@ -121,5 +123,4 @@ struct BombsView: View {
                 }
             }
         }
-    
 }

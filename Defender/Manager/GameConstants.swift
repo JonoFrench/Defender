@@ -64,7 +64,7 @@ public enum GameConstants {
     public enum Size {
         public static let Ship = CGSize(width: 48, height: 24)
         public static let Pod = CGSize(width: 32, height: 32)
-        public static let Lander = CGSize(width: 36, height: 36)
+        public static let Lander = CGSize(width: 12, height: 12)
         public static let Mutant = CGSize(width: 24, height: 12)
         public static let Baiter = CGSize(width: 48, height: 24)
         public static let Humanoid = CGSize(width: 16, height: 32)

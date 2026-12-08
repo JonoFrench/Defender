@@ -21,6 +21,10 @@ final class Ship: SwiftUISprite, Moveable, Animatable {
     private var thrustFrameCount = 0
 
     var thrustActive = false
+    
+    // Other stuff
+    
+    var humanoid:Humanoid?
 
     // MARK: - Init
 
@@ -80,6 +84,10 @@ final class Ship: SwiftUISprite, Moveable, Animatable {
 
     func move() {
 
+    }
+    
+    func directionImage(direction:Direction){
+        currentFrame = direction == .right ? frames[0] : frames[1]
     }
 
     func setMoveSpeed(speed: Int) {

@@ -20,19 +20,22 @@ import Combine
 
 class SpritePhysics:ObservableObject {
     let id:UUID = UUID()
+    @Published
     var delete = false
     var metrics:LayoutMetrics?
     @Published
     var position = CGPoint.zero
     // Position in the game world
+    @Published
     var worldPosition = CGPoint.zero
     var radarPosition = CGPoint.zero
 
-    @Published
+//    @Published
     var frameSize: CGSize = CGSize()
     var velocity = CGVector.zero
 
-//    Property    Typical Range    Effect
+    @Published var flash = SpriteFlash()
+    //    Property    Typical Range    Effect
 //    gravity    0–2000    Downward acceleration (pixels/sec²)
 //    restitution    0.0–1.2    How bouncy collisions are
 //    friction    0.90–1.00    How quickly velocity decays
@@ -66,6 +69,10 @@ class SpritePhysics:ObservableObject {
         currentAnimationFrame = 0
     }
 
+    func updateWorldPosition(worldPos:CGPoint){
+        self.worldPosition = worldPos
+    }
+    
     func screenPositionx(cameraOffsetX: CGFloat) {
         if let metrics {
             var x = worldPosition.x - cameraOffsetX
@@ -93,31 +100,31 @@ class SpritePhysics:ObservableObject {
             position = CGPoint(x: x, y: worldPosition.y)
         }
     }
-    func radarPosition(offset:CGFloat,radarSize: CGSize) -> CGPoint{
-        if let metrics {
-            let worldWidth = metrics.worldWidth
-            let radarScale = radarSize.width / worldWidth
-
-            var x = (worldPosition.x - offset * metrics.pixelWidth) * radarScale
-
-            if x < 0 {
-                x += radarSize.width
-            } else if x >= radarSize.width {
-                x -= radarSize.width
-            }
-            // Use the same vertical mapping as the terrain radar
-            let verticalCentre = radarSize.height * 0.9
-            let y = verticalCentre +
-            (worldPosition.y - 224) * 0.25
-            
-            return CGPoint(x: x, y: y)
-        }
-        return .zero
-    }
+//    func radarPosition(offset:CGFloat,radarSize: CGSize) -> CGPoint{
+//        if let metrics {
+//            let worldWidth = metrics.worldWidth
+//            let radarScale = radarSize.width / worldWidth
+//
+//            var x = (worldPosition.x - offset * metrics.pixelWidth) * radarScale
+//
+//            if x < 0 {
+//                x += radarSize.width
+//            } else if x >= radarSize.width {
+//                x -= radarSize.width
+//            }
+//            // Use the same vertical mapping as the terrain radar
+//            let verticalCentre = radarSize.height * 0.9
+//            let y = verticalCentre +
+//            (worldPosition.y - 224) * 0.25
+//            
+//            return CGPoint(x: x, y: y)
+//        }
+//        return .zero
+//    }
     
     func radarPosition(
         offset: CGFloat,
-        markerX: CGFloat,
+        screenLeftOnRadar: CGFloat,
         radarSize: CGSize
     ) -> CGPoint {
 
@@ -126,19 +133,24 @@ class SpritePhysics:ObservableObject {
         let radarScale = radarSize.width / metrics.worldWidth
         let cameraWorldX = offset * metrics.pixelWidth
 
-        var x = markerX + (worldPosition.x - cameraWorldX) * radarScale
+//        var x = markerX + (worldPosition.x - cameraWorldX) * radarScale
 
+        var x = screenLeftOnRadar
+            + (worldPosition.x - cameraWorldX) * radarScale
+        
         x = x.truncatingRemainder(dividingBy: radarSize.width)
 
         if x < 0 {
             x += radarSize.width
         }
-
-        return CGPoint(
-            x: x,
-            y: radarSize.height * 0.9 + (worldPosition.y - 224) * 0.25
-        )
+        return CGPoint(x: x, y: 0)
+//        return CGPoint(
+//            x: x,
+//            y: radarSize.height * 0.9 + (worldPosition.y - 224) * 0.25
+//        )
     }
+    
+    
     
     func checkCollide(with rect: CGRect) {
         let closestX = min(max(position.x, rect.minX), rect.maxX)
@@ -180,44 +192,10 @@ class SpritePhysics:ObservableObject {
         let dx = center.x - position.x
         let dy = center.y - position.y
         let distanceSquared = dx * dx + dy * dy
-        let radius = checkRadius + radius
+        let radius = checkRadius //+ radius
         
         if distanceSquared <= radius * radius {
             // They intersect
-            let distance = sqrt(distanceSquared)
-            let nx = dx / distance
-            let ny = dy / distance
-            
-            let overlap = radius - distance
-            
-            position.x -= nx * overlap * 0.5
-            position.y -= ny * overlap * 0.5
-
-//            ball2.position.x += nx * overlap * 0.5
-//            ball2.position.y += ny * overlap * 0.5
-            
-            let rvx = velocity.dx - 0
-            let rvy = velocity.dy - 0
-            let velocityAlongNormal = rvx * nx + rvy * ny
-            
-            if velocityAlongNormal > 0 {
-                return false
-            }
-            
-            let e = min(restitution, 0)
-            
-            let j = -(1 + e) * velocityAlongNormal /
-            (1 / mass + 1 / 10)
-            
-            let impulseX = j * nx
-            let impulseY = j * ny
-            
-            velocity.dx -= impulseX / mass
-            velocity.dy -= impulseY / mass
-
-//            ball2.velocity.dx += impulseX / ball2.mass
-//            ball2.velocity.dy += impulseY / ball2.mass
-            
             return true
         }
         return false
@@ -418,5 +396,42 @@ class SpritePhysics:ObservableObject {
         let speed = hypot(velocity.dx, velocity.dy)
 
         return speed < 10
+    }
+    
+    struct FlashingSpriteImage: View {
+
+        let image: UIImage
+        let isWhite: Bool
+
+        var body: some View {
+            ZStack {
+                Image(uiImage: image)
+                    .resizable()
+                    .opacity(isWhite ? 0 : 1)
+
+                Image(uiImage: image)
+                    .renderingMode(.template)
+                    .resizable()
+                    .foregroundStyle(.white)
+                    .opacity(isWhite ? 1 : 0)
+            }
+        }
+    }
+    ///Get Image from sprite sheet - horizontal
+    ///
+    func getTile(name:String,xPos:Int,width:Int,height:Int) -> UIImage? {
+        guard let image = UIImage(named: name) else { return nil }
+        let rect = CGRect(x: xPos * width, y: 0, width: width, height: height)
+        guard let cgImage = image.cgImage?.cropping(to: rect) else { return nil }
+        return UIImage(cgImage: cgImage, scale: image.scale, orientation: image.imageOrientation)
+    }
+
+    ///Get Image from sprite sheet - vertical
+    ///
+    func getTile(name:String,yPos:Int,width:Int,height:Int) -> UIImage? {
+        guard let image = UIImage(named: name) else { return nil }
+        let rect = CGRect(x: 0, y: yPos * height, width: width, height: height)
+        guard let cgImage = image.cgImage?.cropping(to: rect) else { return nil }
+        return UIImage(cgImage: cgImage, scale: image.scale, orientation: image.imageOrientation)
     }
 }

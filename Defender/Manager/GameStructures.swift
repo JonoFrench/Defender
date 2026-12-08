@@ -47,3 +47,36 @@ struct PolygonCollider:Identifiable {
         return path
     }
 }
+
+struct SpriteFlash {
+
+    private(set) var elapsed: CGFloat = 0
+    private(set) var isActive = false
+    private(set) var isFinished = false
+
+    let duration: CGFloat = 0.5
+    let flashInterval: CGFloat = 0.08
+
+    var isWhite: Bool {
+        isActive &&
+        Int(elapsed / flashInterval).isMultiple(of: 2)
+    }
+
+    mutating func start() {
+        elapsed = 0
+        isActive = true
+    }
+
+    mutating func update(dt: CGFloat) {
+        guard isActive else { return }
+
+        elapsed += dt
+
+        if elapsed >= duration {
+            isActive = false
+            isFinished = true
+        }
+    }
+}
+
+

@@ -8,13 +8,15 @@
 import SwiftUI
 
 struct GameOverView: View {
-    @Environment(GameManager.self) var manager
+//    @Environment(GameManager.self) var manager
+    @EnvironmentObject var manager: GameManager
     @Environment(\.layoutMetrics) private var metrics
     var body: some View {
         ZStack {
             VStack(alignment: .center) {
                 Text(GameConstants.Text.GameOver)
-                    .font(.custom("Menlo", size: metrics.scaledFont(GameConstants.TextSize.GameOverHead)))
+                    .font(.custom("Defender", size: 16))
+                    .foregroundStyle(Color.white)
                     .frame(maxWidth: .infinity)
                     .multilineTextAlignment(.center)
             }

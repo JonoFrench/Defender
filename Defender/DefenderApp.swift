@@ -9,10 +9,12 @@ import SwiftUI
 
 @main
 struct DeefenderApp: App {
-    @State private var manager = GameManager()
+    @StateObject private var manager = GameManager()
+//    @State private var manager = GameManager()
     var body: some Scene {
         WindowGroup {
-            ContentView().environment(manager)
+            ContentView().environmentObject(manager)
+            //            ContentView().environment(manager)
         }
     }
 }

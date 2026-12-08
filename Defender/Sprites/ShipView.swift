@@ -9,7 +9,8 @@ import SwiftUI
 
 struct ShipView: View {
 
-    @Environment(GameManager.self) var manager
+//    @Environment(GameManager.self) var manager
+    @EnvironmentObject var manager: GameManager
     @Environment(\.layoutMetrics) private var metrics
 
     @ObservedObject var ship: Ship
@@ -56,9 +57,14 @@ struct ShipView: View {
             .position(ship.position)
 
             // Ship
-            Image(uiImage: manager.facingRight ? ship.frames[0] : ship.frames[1])
-                .resizable()
-                .aspectRatio(contentMode: .fit)
+            
+            FlashingSpriteImage(
+                image: ship.currentFrame,
+                isWhite: ship.flash.isWhite
+            )
+//            Image(uiImage: manager.facingRight ? ship.frames[0] : ship.frames[1])
+//                .resizable()
+//                .aspectRatio(contentMode: .fit)
                 .frame(
                     width: metrics.uiScale * ship.frameSize.width,
                     height: metrics.uiScale * ship.frameSize.height

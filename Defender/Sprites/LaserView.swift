@@ -9,49 +9,74 @@ import SwiftUI
 
 struct LaserView: View {
 
-    @Environment(GameManager.self) var manager
+//    @Environment(GameManager.self) var manager
+    @EnvironmentObject var manager: GameManager
 
     var body: some View {
-        Canvas { context, size in
-            for laser in manager.lasers {
-                let screenX = laser.worldX - manager.cameraOffsetX
 
-                let beamLength = size.width * 0.25
+        Canvas { context, size in
+
+            for laser in manager.lasers {
+
+                let screenX = laser.worldX - manager.cameraOffsetX
+                let beamLength = laser.beamLength
+
                 let segmentCount = 7
-                let segmentLength = beamLength / CGFloat(segmentCount * 2 - 1)
+                let segmentLength =
+                    beamLength / CGFloat(segmentCount * 2 - 1)
 
                 for segment in 0..<segmentCount {
-                    let start = CGFloat(segment) * segmentLength * 2
+
+                    let start =
+                        CGFloat(segment) * segmentLength * 2
+
                     let end = start + segmentLength
 
+                    let absorption = laser.absorptionDistance
+
+                    // Don't draw segments that have reached the target.
+                    if laser.isAbsorbing &&
+                        end + absorption >= beamLength {
+                        continue
+                    }
+
+                    let adjustedStart = start + absorption
+                    let adjustedEnd = end + absorption
+
                     var path = Path()
+
                     path.move(to: CGPoint(
-                        x: screenX + laser.direction * start,
+                        x: screenX + laser.direction * adjustedStart,
                         y: laser.y
                     ))
+
                     path.addLine(to: CGPoint(
-                        x: screenX + laser.direction * end,
+                        x: screenX + laser.direction * adjustedEnd,
                         y: laser.y
                     ))
 
                     context.stroke(
                         path,
-                        with: .color(laser.laserColours[laser.colourIndex]),
+                        with: .color(
+                            laser.laserColours[laser.colourIndex]
+                        ),
                         lineWidth: 2
                     )
                 }
-                
-//                var path = Path()
-//                path.move(to: CGPoint(x: screenX, y: laser.y))
-//                path.addLine(to: CGPoint(
-//                    x: screenX + laser.direction * 18,
-//                    y: laser.y
-//                ))
+//                // Debug marker showing the laser tip
+//                let tipX = screenX + laser.direction * beamLength
+//
+//                let tipRect = CGRect(
+//                    x: tipX - 6,
+//                    y: laser.y - 6,
+//                    width: 12,
+//                    height: 12
+//                )
 //
 //                context.stroke(
-//                    path,
-//                    with: .color(.green),
-//                    lineWidth: 2
+//                    Path(ellipseIn: tipRect),
+//                    with: .color(.yellow),
+//                    lineWidth: 1
 //                )
             }
         }

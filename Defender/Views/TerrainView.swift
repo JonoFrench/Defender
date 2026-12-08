@@ -10,7 +10,8 @@ import SwiftUI
 
 
 struct TerrainView: View {
-    @Environment(GameManager.self) var manager
+//    @Environment(GameManager.self) var manager
+    @EnvironmentObject var manager: GameManager
 
     //private let pixelWidth: CGFloat = 2
     private let verticalScale: CGFloat = 1

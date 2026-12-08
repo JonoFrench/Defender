@@ -10,6 +10,21 @@ import SwiftUI
 
 extension GameManager {
     
+    func fire() {
+        if let ship {
+            let beamLength = metrics!.width * 0.25
+            
+            lasers.append(
+                LaserShot(
+                    worldX: ship.position.x + cameraOffsetX,
+                    y: ship.position.y + 4,
+                    direction: facingRight ? 1 : -1,
+                    beamLength: beamLength
+                )
+            )
+        }
+    }
+    
     func explodeShip() {
         for index in explosionParticles.indices {
             explosionParticles[index].x +=
@@ -22,7 +37,15 @@ extension GameManager {
     
     func startShipExplosion() {
         guard let ship else { return }
+        explosionActive = true
+        ship.flash.start()
+        
+        explosionArray.add(type: .all,time: .long,eSize: .large, worldPosition: ship.position, particles: 120, color: .blue, metrics: metrics!)
 
+        return
+        
+        //explosions are now handled seperately.
+        
         explosionParticles.removeAll()
         explosionColourIndex = 0
         explosionFrameCount = 0
@@ -100,6 +123,39 @@ extension GameManager {
 //                explosionActive = false
 //                explosionParticles.removeAll()
 //            }
+        }
+    }
+    
+    //Is the ship collecting a humanoid
+    
+    func checkShipHumanoid(){
+        if let ship {
+            if ship.humanoid == nil && ship.position.y < 320 {
+                for humanoid in humanoidArray.humanoids where humanoid.state == .falling {
+                    if ship.circlesIntersect(center: humanoid.position, diameter: 8) {
+                        print("pickup humanoid at \(humanoid.worldPosition)")
+                        humanoid.state = .caught
+                        addScore(score: 500, pos: CGPoint(x:humanoid.position.x + 16,y:humanoid.position.y))
+                        ship.humanoid = humanoid
+                        return
+                    }
+                }
+            }
+            
+            else if let h = ship.humanoid {
+                let worldPosition = CGPoint(
+                    x: playerWorldX,
+                    y: ship.position.y + 18
+                )
+                h.updateWorldPosition(worldPos: worldPosition)
+                
+                if ship.position.y > 320 {
+                    print("drop humanoid at \(h.worldPosition)")
+                    h.state = .landed
+                    addScore(score: 500, pos: CGPoint(x:ship.position.x + 16,y:ship.position.y))
+                    ship.humanoid = nil
+                }
+            }
         }
     }
 }

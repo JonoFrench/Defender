@@ -37,7 +37,8 @@ struct LayoutMetrics {
     var pixelWidth: CGFloat = 2.0
     var altitudes: Int = 1024
     var worldWidth:CGFloat = 0
-
+    var terrain:[UInt8] = []
+    
     init(size: CGSize, safeArea: EdgeInsets, idiom: UIUserInterfaceIdiom = UIDevice.current.userInterfaceIdiom) {
         self.size = size
         self.safeArea = safeArea
@@ -79,7 +80,8 @@ struct LayoutMetrics {
         }
     }
     
-    mutating func setWorld(altitudes:Int,pixelWidth:CGFloat) {
+    mutating func setWorld(terrain:[UInt8], altitudes:Int,pixelWidth:CGFloat) {
+        self.terrain = terrain
         self.pixelWidth = pixelWidth
         self.altitudes = altitudes
         self.worldWidth = CGFloat(altitudes) * pixelWidth

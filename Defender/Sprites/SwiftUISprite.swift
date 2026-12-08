@@ -22,6 +22,7 @@ class SwiftUISprite:ObservableObject {
     var frameSize: CGSize = CGSize()
     @Published
     var currentFrame:UIImage = UIImage()
+    @Published var flash = SpriteFlash()
 
 /// Animation
     var frames: [UIImage] = []
@@ -73,4 +74,23 @@ class SwiftUISprite:ObservableObject {
         return distanceSquared <= radiusSumSquared
     }
 
+    struct FlashingSpriteImage: View {
+
+        let image: UIImage
+        let isWhite: Bool
+
+        var body: some View {
+            ZStack {
+                Image(uiImage: image)
+                    .resizable()
+                    .opacity(isWhite ? 0 : 1)
+
+                Image(uiImage: image)
+                    .renderingMode(.template)
+                    .resizable()
+                    .foregroundStyle(.white)
+                    .opacity(isWhite ? 1 : 0)
+            }
+        }
+    }
 }
