@@ -11,6 +11,10 @@ import SwiftUI
 extension GameManager {
     
     func updateLanders(dt: CGFloat) {
+        let shipWorldPosition = CGPoint(
+            x: playerWorldX,
+            y: ship!.position.y
+        )
         landerArray.updatePositions(
             deltaTime: dt,
             wrappedCameraOffsetX: wrappedCameraOffsetX
@@ -23,7 +27,7 @@ extension GameManager {
                     from: humanoidArray.humanoids,
                     otherLanders: landerArray.landers.filter { $0.id != lander.id }
                 ) {
-                    lander.move(dt: dt)
+                    //lander.move(dt: dt)
                 }
             case .approaching:
                 guard let targetID = lander.targetHumanoidID,
@@ -46,12 +50,17 @@ extension GameManager {
             case .abducting:
                 lander.abduct(dt: dt)
             case .mutating:
-                mutantArray.add(position: lander.position, metrics: metrics!)
-                lander.humanoid?.startExplosion()
+                mutantArray.add(position: lander.worldPosition, metrics: metrics!)
+                print("Lander \(lander.id) mutating from y \(lander.position.y)")
                 lander.delete = true
             default:
                 break
             }
+            if lander.shouldFire(at: shipWorldPosition, dt: dt) {
+//                print("Lander fired bullet")
+                bulletArray.add(from: lander.worldPosition, towards: shipWorldPosition, metrics: metrics!)
+            }
+            
         }
     }
     
@@ -89,7 +98,7 @@ extension GameManager {
 
                 // Original Defender behaviour: humanoid is absorbed
                 // when the Lander reaches the upper part of the screen.
-                if lander.position.y < 50 {
+                if lander.position.y < 0 {
                     humanoid.state = .dead
                     humanoid.delete = true
 

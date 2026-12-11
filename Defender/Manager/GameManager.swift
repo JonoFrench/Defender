@@ -31,6 +31,7 @@ class GameManager:ObservableObject {
     //Players
     @Published
     var ship:Ship?
+    
     @Published
     private(set) var humanoidArray: HumanoidArray = HumanoidArray()
     @Published
@@ -39,6 +40,10 @@ class GameManager:ObservableObject {
     private(set) var landerArray: LanderArray = LanderArray()
     @Published
     private(set) var explosionArray: ExplosionArray = ExplosionArray()
+    @Published
+    private(set) var bulletArray: BulletArray = BulletArray()
+    @Published
+    private(set) var baiterArray: BaiterArray = BaiterArray()
 
     
     var motion = MotionManager()
@@ -131,7 +136,7 @@ class GameManager:ObservableObject {
             lives = 3
             bombs = 3
             playerWorldX = metrics.width * 0.25
-            maxOffset = metrics.height  - 60
+            maxOffset = metrics.height  - 100
             
             worldOffset = 0
             cameraOffsetX = 0
@@ -184,12 +189,15 @@ class GameManager:ObservableObject {
             checkShipHumanoid()
             checkLanderHumanoids()
             checkLasers()
+            checkBullets()
         }
     }
     
     func updateCharacters(){
         humanoidArray.updatePositions(deltaTime: dt,wrappedCameraOffsetX: wrappedCameraOffsetX)
         updateLanders(dt: dt)
+        updateMutants(dt: dt)
+        updateBaiters(dt: dt)
         updateExplosions(dt: dt)
     }
     
@@ -218,8 +226,8 @@ class GameManager:ObservableObject {
             if movePos > maxOffset {
                 movePos = maxOffset
                 velocity *= 0 // -0.6
-            } else if movePos < 85 {
-                movePos = 85
+            } else if movePos < 0 {
+                movePos = 0
                 velocity *= 0 // -0.6
             }
             ship.setPosition(yPos: movePos)
@@ -383,6 +391,13 @@ class GameManager:ObservableObject {
         }
     }
     
+    func checkBullets(){
+        bulletArray.move(deltaTime: dt, wrappedCameraOffsetX: wrappedCameraOffsetX)
+//        for bullet in bulletArray.bullets {
+//            bullet.move(dt: dt, wrappedCameraOffsetX: wrappedCameraOffsetX)
+//        }
+    }
+    
     func checkLasers(){
         moveLasers()
         for index in lasers.indices {
@@ -393,10 +408,11 @@ class GameManager:ObservableObject {
                 ) && humanoid.state == .falling {
                     let distanceToTarget = abs(humanoid.worldPosition.x - lasers[index].worldX)
                     lasers[index].startAbsorbing(at: distanceToTarget)
-                    //humanoid.startExplosion()
-                    humanoid.flash.start()
-                    explosionArray.add(type: .top,time: .short,eSize: .small, worldPosition: humanoid.position, particles: 60, color: .white, metrics: metrics!)
-
+                    explode(humanoid: humanoid)
+//                    //humanoid.startExplosion()
+//                    humanoid.flash.start()
+//                    explosionArray.add(type: .top,time: .short,eSize: .small, worldPosition: humanoid.worldPosition, particles: 60, color: .white, metrics: metrics!)
+//
                 }
             }
             
@@ -408,16 +424,28 @@ class GameManager:ObservableObject {
                         if let h = lander.humanoid {
                             h.state = .falling
                         }
-                        lander.flash.start()
-                        explosionArray.add(type: .all,time: .medium,eSize: .large, worldPosition: lander.position, particles: 90, color: .red, metrics: metrics!)
-                        score += 50
+                        explode(lander: lander)
                     }
                 }
             }
             
             for mutant in mutantArray.mutants {
                 if lasers[index].checkCollision(with: mutant.position,cameraOffsetX: cameraOffsetX) {
-//                    mutant.startExplosion()
+                    let distanceToTarget = abs(mutant.worldPosition.x - lasers[index].worldX)
+                    lasers[index].startAbsorbing(at: distanceToTarget)
+                    if mutant.state != .exploding {
+                        explode(mutant: mutant)
+                    }
+                }
+            }
+            
+            for mutant in mutantArray.mutants {
+                if lasers[index].checkCollision(with: mutant.position,cameraOffsetX: cameraOffsetX) {
+                    let distanceToTarget = abs(mutant.worldPosition.x - lasers[index].worldX)
+                    lasers[index].startAbsorbing(at: distanceToTarget)
+                    if mutant.state != .exploding {
+                        explode(mutant: mutant)
+                    }
                 }
             }
         }
@@ -430,6 +458,7 @@ class GameManager:ObservableObject {
         smartBombActive = true
         smartBombElapsed = 0
         smartBombFlashWhite = true
+        checkSmartBomb()
     }
     
     func updateSmartBomb(dt: CGFloat) {

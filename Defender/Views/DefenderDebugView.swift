@@ -13,7 +13,7 @@ struct DefenderDebugView: View {
 //    @Environment(GameManager.self) var manager
     var body: some View {
 
-        VStack(alignment: .leading, spacing: 5) {
+        VStack(alignment: .trailing, spacing: 5) {
 
             Text("DEBUG")
                 .foregroundStyle(.yellow)

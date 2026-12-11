@@ -83,6 +83,7 @@ final class Explosion:ObservableObject,Identifiable {
         self.explosionSize = eSize
         self.explosionTime = time
         self.position = worldPosition
+        self.worldPosition = worldPosition
         self.particles = particles
         self.explosionColor = color
         self.explosionDuration = explosionTime.rawValue
@@ -104,8 +105,8 @@ final class Explosion:ObservableObject,Identifiable {
 
             explosionParticles.append(
                 ExplosionParticle(
-                    x: position.x,
-                    y: position.y,
+                    x: 0,
+                    y: 0,
                     velocityX: cos(angle) * speed,
                     velocityY: sin(angle) * speed
                 )
@@ -132,30 +133,45 @@ final class Explosion:ObservableObject,Identifiable {
 
 struct ExplosionArrayView: View {
     @ObservedObject var explosionsArray: ExplosionArray
+    var wrappedCameraOffsetX: CGFloat
 
     var body: some View {
         ForEach(explosionsArray.explosions) { explosion in
-            ExplosionView(explosion: explosion)
+            ExplosionView(
+                explosion: explosion,
+                wrappedCameraOffsetX: wrappedCameraOffsetX
+            )
         }
     }
 }
 
 struct ExplosionView: View {
     @ObservedObject var explosion: Explosion
+    var wrappedCameraOffsetX: CGFloat
 
     var body: some View {
         Canvas { context, size in
             let progress = explosion.explosionElapsed / explosion.explosionDuration
             let alpha = 1 - min(progress, 1)
+            let centreX = explosion.worldPosition.x - wrappedCameraOffsetX
+            let worldWidth = explosion.metrics!.worldWidth
 
             for particle in explosion.explosionParticles {
+                var x = particle.x - wrappedCameraOffsetX
+
+                if x < -worldWidth / 2 {
+                    x += worldWidth
+                } else if x > worldWidth / 2 {
+                    x -= worldWidth
+                }
+
                 let rect = CGRect(
-                    x: particle.x,
-                    y: particle.y,
+                    x: centreX + particle.x,
+                    y: explosion.worldPosition.y + particle.y,
                     width: explosion.explosionSize.rawValue,
                     height: explosion.explosionSize.rawValue
                 )
-
+                
                 context.fill(
                     Path(rect),
                     with: .color(explosion.explosionColor.opacity(alpha))

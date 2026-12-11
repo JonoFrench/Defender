@@ -57,6 +57,14 @@ class SpritePhysics:ObservableObject {
     var animationSpeed: Int = 0
     var animationFrame = 0
 
+    ///Firing
+
+    var fireInterval: CGFloat = 2.0
+    var fireElapsed: CGFloat = 0
+    var firingRange: CGFloat = 600
+    
+
+    
     func update(dt: CGFloat) {
         
     }
@@ -150,6 +158,18 @@ class SpritePhysics:ObservableObject {
 //        )
     }
     
+    func shouldFire(at target: CGPoint, dt: CGFloat) -> Bool {
+        fireElapsed += dt
+
+        let dx = abs(target.x - worldPosition.x)
+        let distanceX = min(dx, 2048 - dx)
+
+        guard distanceX < firingRange else { return false }
+        guard fireElapsed >= fireInterval else { return false }
+
+        fireElapsed = 0
+        return true
+    }
     
     
     func checkCollide(with rect: CGRect) {

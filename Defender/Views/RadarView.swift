@@ -32,7 +32,7 @@ struct RadarView: View {
                 let verticalScale: CGFloat = 0.25
                 
                 func radarY(_ altitude: CGFloat) -> CGFloat {
-                    verticalCentre + (altitude - 224) * verticalScale
+                    verticalCentre + (altitude - 230) * verticalScale
                 }
                 var terrainPath = Path()
                 let visibleSamples = metrics.width / metrics.pixelWidth
@@ -41,29 +41,17 @@ struct RadarView: View {
                 
                 let markerWidth = screenWidthOnRadar * 0.6
                 let markerX = (size.width - screenWidthOnRadar) / 2
-                + screenWidthOnRadar * 0.1
+                + screenWidthOnRadar * 0.2
                 
                 let screenLeftOnRadar = markerX - screenWidthOnRadar * 0.2
                 
                 for x in 0..<Int(ceil(size.width)) {
                     
-
+                    
                     let radarSamplesPerPoint = CGFloat(count) / size.width
-
+                    
                     let rawPosition = offset
-                        + (CGFloat(x) - screenLeftOnRadar) * radarSamplesPerPoint
-//                    let radarSamplesPerPoint = CGFloat(count) / size.width
-                    
-
-                    let screenInsetSamples = visibleSamples * 0.1
-
-//                    let rawPosition = offset
-//                        + screenInsetSamples
-//                        + (CGFloat(x) - markerX) * radarSamplesPerPoint
-                    
-//                    let rawPosition = offset
-//                    + (CGFloat(x) - markerX) * radarSamplesPerPoint
-                    
+                    + (CGFloat(x) - screenLeftOnRadar) * radarSamplesPerPoint
                     let worldPosition = rawPosition
                         .truncatingRemainder(dividingBy: CGFloat(count))
                     
@@ -94,6 +82,7 @@ struct RadarView: View {
                     lineWidth: 1
                 )
                 
+                drawShip()
                 draw(type: humanoidArray.humanoids, color: .green)
                 draw(type: landerArray.landers, color: .red)
                 draw(type: mutantArray.mutants, color: .purple)
@@ -101,6 +90,7 @@ struct RadarView: View {
                 
                 
                 func draw(type:[SpritePhysics],color:Color){
+                    let radarHeight = size.height - 10
                     for t in type {
                         
                         
@@ -110,39 +100,46 @@ struct RadarView: View {
                             radarSize: size
                         )
                         
-                        let normalisedY = (t.worldPosition.y - 84) / (350 - 60)
-                        let radarY = normalisedY * size.height
-                        //                        let MinY: CGFloat = 84
-                        //                        let MaxY: CGFloat = 350
-                        //
-                        //                        let normalisedY = (
-                        //                            t.worldPosition.y - MinY
-                        //                        ) / (MaxY - MinY)
-                        //
-                        //                        let radarY = normalisedY * size.height
+//                        let normalisedY = (t.worldPosition.y ) / (350 - 60)
+                        let normalisedY = t.worldPosition.y  / 300
+//                        let radarY = normalisedY * size.height
+                        let radarY = 5 + (normalisedY * radarHeight)
                         let rect = CGRect(
                             x: point.x,
                             y: radarY,
-                            width: 2,
+                            width: 4,
                             height: 4
                         )
-                        
                         context.fill(Path(ellipseIn: rect), with: .color(color))
-                        //                        print(
-                        //                            "Radar:",
-                        //                            "Time:", Date.now,
-                        //                            "World X:", t.worldPosition.x,
-                        //                            "Offset:", offset,
-                        //                            "Radar X:", point.x
-                        //                        )
                     }
                 }
+                
+                func drawShip(){
+                    let radarHeight = size.height - 10
+                    let point = manager.ship!.radarPosition(
+                        offset: offset,
+                        screenLeftOnRadar: screenLeftOnRadar,
+                        radarSize: size,
+                        worldPositionX: manager.playerWorldX
+                    )
+                    let normalisedY = (manager.ship?.position.y)!  / 300
+                    let radarY = 5 + (normalisedY * radarHeight)
+                    let rect = CGRect(
+                        x: point.x,
+                        y: radarY,
+                        width: 6,
+                        height: 4
+                    )
+                    
+                    context.fill(Path(ellipseIn: rect), with: .color(.white))
+                }
+            
                 
                 // Draw the viewport marker
                 func drawMarker(at x: CGFloat, width: CGFloat) {
                     
-                    let top: CGFloat = 0
-                    let bottom = size.height - 1
+                    let top: CGFloat = 5
+                    let bottom = size.height - 5
                     let corner: CGFloat = 5
                     
                     var marker = Path()

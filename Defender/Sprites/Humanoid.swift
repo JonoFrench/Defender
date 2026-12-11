@@ -60,7 +60,7 @@ final class HumanoidArray:ObservableObject, Arrayable {
         humanoids.removeAll()
         for _ in 0..<population {
             let worldX = CGFloat.random(in: 0..<worldWidth)
-            let worldY = CGFloat.random(in: 85...330)
+            let worldY = CGFloat.random(in: 85...250)
             add(position: CGPoint(x: worldX, y: worldY), metrics: metrics)
         }
     }
@@ -114,54 +114,54 @@ final class Humanoid:SpritePhysics {
 
         worldPosition.y += velocity.dy * dt
         
-        if worldPosition.y > 340 {
+        if worldPosition.y > 270 {
             state = .landed
 //            startExplosion()
         }
     }
-    func startExplosion() {
-
-        state = .exploding
-        explosionElapsed = 0
-        explosionParticles.removeAll()
-        flash.start()
-        for _ in 0..<128 {
-
-            // Upper semicircle
-            let angle = CGFloat.random(in: -.pi...0)
-            let speed = CGFloat.random(in: 0.5...2.0)
-
-            explosionParticles.append(
-                ExplosionParticle(
-                    x: position.x,
-                    y: position.y,
-                    velocityX: cos(angle) * speed,
-                    velocityY: sin(angle) * speed
-                )
-            )
-        }
-    }
-    
-    func updateExplosion(dt: CGFloat) {
-
-        explosionElapsed += dt
-
-        guard explosionElapsed < explosionDuration else {
-            state = .dead
-            delete = true
-            explosionParticles.removeAll()
-            return
-        }
-
-        for index in explosionParticles.indices {
-
-            explosionParticles[index].x +=
-                explosionParticles[index].velocityX * dt * 60 * 2
-
-            explosionParticles[index].y +=
-                explosionParticles[index].velocityY * dt * 60 * 2
-        }
-    }
+//    func startExplosion() {
+//
+//        state = .exploding
+//        explosionElapsed = 0
+//        explosionParticles.removeAll()
+//        flash.start()
+//        for _ in 0..<128 {
+//
+//            // Upper semicircle
+//            let angle = CGFloat.random(in: -.pi...0)
+//            let speed = CGFloat.random(in: 0.5...2.0)
+//
+//            explosionParticles.append(
+//                ExplosionParticle(
+//                    x: position.x,
+//                    y: position.y,
+//                    velocityX: cos(angle) * speed,
+//                    velocityY: sin(angle) * speed
+//                )
+//            )
+//        }
+//    }
+//    
+//    func updateExplosion(dt: CGFloat) {
+//
+//        explosionElapsed += dt
+//
+//        guard explosionElapsed < explosionDuration else {
+//            state = .dead
+//            delete = true
+//            explosionParticles.removeAll()
+//            return
+//        }
+//
+//        for index in explosionParticles.indices {
+//
+//            explosionParticles[index].x +=
+//                explosionParticles[index].velocityX * dt * 60 * 2
+//
+//            explosionParticles[index].y +=
+//                explosionParticles[index].velocityY * dt * 60 * 2
+//        }
+//    }
 }
 
 struct HumanoidView: View {

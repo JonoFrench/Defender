@@ -149,7 +149,7 @@ extension GameManager {
                 )
                 h.updateWorldPosition(worldPos: worldPosition)
                 
-                if ship.position.y > 320 {
+                if ship.position.y > 280 {
                     print("drop humanoid at \(h.worldPosition)")
                     h.state = .landed
                     addScore(score: 500, pos: CGPoint(x:ship.position.x + 16,y:ship.position.y))
@@ -157,5 +157,58 @@ extension GameManager {
                 }
             }
         }
+    }
+    
+    func checkSmartBomb() {
+        guard smartBombActive else { return }
+
+        let left = metrics!.width * 0.2
+        let right = metrics!.width * 0.8
+
+        // Example for each enemy array
+        for humanoid in humanoidArray.humanoids {
+            if humanoid.position.x >= left &&
+               humanoid.position.x <= right {
+                explode(humanoid: humanoid)
+            }
+        }
+
+        for lander in landerArray.landers {
+            if lander.position.x >= left &&
+               lander.position.x <= right {
+                explode(lander: lander)
+            }
+        }
+
+        for mutant in mutantArray.mutants {
+            if mutant.position.x >= left &&
+               mutant.position.x <= right {
+                explode(mutant: mutant)
+            }
+        }
+    }
+    
+    func explode(humanoid:Humanoid){
+        humanoid.flash.start()
+        explosionArray.add(type: .top,time: .short,eSize: .small, worldPosition: humanoid.worldPosition, particles: 60, color: .white, metrics: metrics!)
+
+    }
+    
+    func explode(lander:Lander){
+        lander.flash.start()
+        explosionArray.add(type: .all,time: .medium,eSize: .large, worldPosition: lander.worldPosition, particles: 90, color: .red, metrics: metrics!)
+        score += 50
+    }
+
+    func explode(mutant:Mutant){
+        mutant.flash.start()
+        explosionArray.add(type: .all,time: .medium,eSize: .large, worldPosition: mutant.worldPosition, particles: 90, color: .blue, metrics: metrics!)
+        score += 150
+    }
+    
+    func explode(baiter:Baiter){
+        baiter.flash.start()
+        explosionArray.add(type: .all,time: .medium,eSize: .large, worldPosition: baiter.worldPosition, particles: 90, color: .yellow, metrics: metrics!)
+        score += 200
     }
 }

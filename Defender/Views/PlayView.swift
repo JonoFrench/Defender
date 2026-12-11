@@ -15,6 +15,7 @@ struct PlayView: View {
     @ObservedObject var humanoidArray:HumanoidArray
     @ObservedObject var landerArray:LanderArray
     @ObservedObject var mutantArray:MutantArray
+    @ObservedObject var baiterArray:BaiterArray
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -31,28 +32,32 @@ struct PlayView: View {
                     TerrainView()
                         .frame(height: 300)
                         .zIndex(1)
+                    
+                    
+                    if manager.gameState == .playing {
+                        if let ship = manager.ship {
+                            PlayerExplosionView()
+                                .zIndex(20)
+                            ShipView(ship: ship).zIndex(10)
+                        }
+                        ForEach(humanoidArray.humanoids, id: \.id) { humanoid in
+                            HumanoidView(humanoid: humanoid ).zIndex(8)
+                        }
+                        ForEach(landerArray.landers, id: \.id) { lander in
+                            LanderView(lander: lander).zIndex(8.1)
+                        }
+                        ForEach(mutantArray.mutants, id: \.id) { mutant in
+                            MutantView(mutant: mutant).zIndex(8.2)
+                        }
+                        ForEach(baiterArray.baiters, id: \.id) { baiter in
+                            BaiterView(baiter: baiter).zIndex(8.3)
+                        }
+                        LaserView().zIndex(9.2)
+                        ExplosionArrayView(explosionsArray: manager.explosionArray, wrappedCameraOffsetX: manager.wrappedCameraOffsetX).zIndex(9)
+                        BulletArrayView(bulletArray: manager.bulletArray).zIndex(9.1)
+                    }
                 }
             }
-            if manager.gameState == .playing {
-                if let ship = manager.ship {
-                    PlayerExplosionView()
-                        .zIndex(20)
-                    ShipView(ship: ship).zIndex(10)
-                }
-                ForEach(humanoidArray.humanoids, id: \.id) { humanoid in
-                    HumanoidView(humanoid: humanoid )
-                }
-                ForEach(landerArray.landers, id: \.id) { lander in
-                    LanderView(lander: lander)
-                }
-                ForEach(mutantArray.mutants, id: \.id) { mutant in
-                    MutantView(mutant: mutant)
-                }
-                LaserView()
-                ExplosionArrayView(explosionsArray: manager.explosionArray)
-                
-            }
-            
             if manager.gameState == .gameover {
                 GameOverView().zIndex(18)
             }

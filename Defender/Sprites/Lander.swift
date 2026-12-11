@@ -31,11 +31,7 @@ final class LanderArray:ObservableObject, Arrayable {
                 lander.state = .dead
                 lander.delete = true
             }
-//            if lander.state == .exploding {
-//                lander.updateExplosion(dt: CGFloat(dt))
-//            }
         }
-//        objectWillChange.send()
     }
 
     func remove(id:UUID) {
@@ -74,17 +70,12 @@ final class LanderArray:ObservableObject, Arrayable {
 final class Lander:SpritePhysics {
     @Published
     var state:LanderState = .cruising
-    var explosionParticles: [ExplosionParticle] = []
-    var explosionElapsed: CGFloat = 0
-    let explosionDuration: CGFloat = 2.0
 
     var cruiseSpeed: CGFloat = 90
     var cruiseDirection: CGFloat = 1
     var cruiseHeight: CGFloat = 100
     
-//    let terrainClearance: CGFloat = 60
     var verticalSmoothing: CGFloat = 3.0
-    
     
     var humanoid: Humanoid?
     var targetHumanoidID: UUID?
@@ -93,7 +84,6 @@ final class Lander:SpritePhysics {
     var descendSpeed: CGFloat = 70
     var abductSpeed: CGFloat = 100
     var pickupOffset: CGFloat = 12
-    
     
     // MARK: - Init
 
@@ -106,11 +96,12 @@ final class Lander:SpritePhysics {
         )
         gravity = 0
         friction = 0
-        //cruiseHeight = worldPosition.y
+        cruiseDirection = Bool.random() ? 1 : -1
         self.currentFrame = UIImage(named: "Lander")!
     }
     
     func move(dt: CGFloat) {
+
         guard state == .cruising else {
             velocity = .zero
             return
@@ -123,76 +114,22 @@ final class Lander:SpritePhysics {
 
         let worldWidth: CGFloat = 2048
 
-        if worldPosition.x <= 0 {
-            worldPosition.x = 0
-            cruiseDirection = 1
+        if worldPosition.x < 0 {
+            worldPosition.x += worldWidth
         } else if worldPosition.x >= worldWidth {
-            worldPosition.x = worldWidth
-            cruiseDirection = -1
+            worldPosition.x -= worldWidth
         }
 
         // Follow terrain
         let terrainIndex = Int(worldPosition.x / 2) % metrics!.terrain.count
         let altitude = CGFloat(metrics!.terrain[terrainIndex])
-
         let terrainY = 260 + (altitude - 224)
         let targetY = terrainY - cruiseHeight
+
         let smoothing = 1 - exp(-verticalSmoothing * dt)
-
         worldPosition.y += (targetY - worldPosition.y) * smoothing
-
     }
     
-    
-    
-    func startExplosion() {
-
-        state = .exploding
-        explosionElapsed = 0
-        explosionParticles.removeAll()
-        flash.start()
-        for _ in 0..<60 {
-
-            // Upper semicircle
-//            let angle = CGFloat.random(in: -.pi...0)
-            //whole
-            let angle = CGFloat.random(in: 0...(2 * .pi))
-// bottom
-//            let angle = CGFloat.random(in: 0...(.pi))
-            
-            let speed = CGFloat.random(in: 0.5...2.0)
-
-            explosionParticles.append(
-                ExplosionParticle(
-                    x: position.x,
-                    y: position.y,
-                    velocityX: cos(angle) * speed,
-                    velocityY: sin(angle) * speed
-                )
-            )
-        }
-    }
-    
-    func updateExplosion(dt: CGFloat) {
-
-        explosionElapsed += dt
-
-        guard explosionElapsed < explosionDuration else {
-            state = .dead
-            delete = true
-            explosionParticles.removeAll()
-            return
-        }
-
-        for index in explosionParticles.indices {
-
-            explosionParticles[index].x +=
-                explosionParticles[index].velocityX * dt * 60 * 2
-
-            explosionParticles[index].y +=
-                explosionParticles[index].velocityY * dt * 60 * 2
-        }
-    }
     
     func selectTarget(
         from humanoids: [Humanoid],
@@ -219,21 +156,6 @@ final class Lander:SpritePhysics {
         targetHumanoidID = target.id
         state = .approaching
         return true
-    }
-    
-    
-    func approachx(target: Humanoid, dt: CGFloat) {
-        let difference = target.worldPosition.x - worldPosition.x
-
-        guard abs(difference) > 6 else {
-            velocity.dx = 0
-            return
-        }
-
-        cruiseDirection = difference > 0 ? 1 : -1
-
-        velocity.dx = cruiseDirection * approachSpeed
-        worldPosition.x += velocity.dx * dt
     }
     
     func approach(target: Humanoid, dt: CGFloat) {
@@ -270,7 +192,8 @@ final class Lander:SpritePhysics {
         )
 
         humanoid.updateWorldPosition(worldPos: humanoidPosition)
-        if worldPosition.y < 40 {
+        if worldPosition.y < 0 {
+            print("Lander mutating from abduct")
             state = .mutating
         }
     }
@@ -279,33 +202,6 @@ final class Lander:SpritePhysics {
 struct LanderView: View {
     @ObservedObject var lander:Lander
     var body: some View {
-//        if !lander.delete {
-            if lander.state == .exploding {
-                
-                Canvas { context, size in
-                    
-                    let progress =
-                    lander.explosionElapsed / lander.explosionDuration
-                    
-                    let alpha = 1 - min(progress, 1)
-                    
-                    for particle in lander.explosionParticles {
-                        
-                        let rect = CGRect(
-                            x: particle.x,
-                            y: particle.y,
-                            width: 4,
-                            height: 4
-                        )
-                        
-                        context.fill(
-                            Path(rect),
-                            with: .color(.red.opacity(alpha))
-                        )
-                    }
-                }
-                .allowsHitTesting(false)
-            }
             if lander.state != .dead {
                 ZStack {
                     FlashingSpriteImage(
@@ -319,5 +215,4 @@ struct LanderView: View {
                 
             }
         }
-//    }
 }

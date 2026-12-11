@@ -17,7 +17,7 @@ struct ContentView: View {
                 if manager.gameState == .intro {
                     IntroView()
                 } else  { // if manager.gameState == .playing
-                    PlayView(humanoidArray: manager.humanoidArray, landerArray: manager.landerArray, mutantArray: manager.mutantArray)
+                    PlayView(humanoidArray: manager.humanoidArray, landerArray: manager.landerArray, mutantArray: manager.mutantArray,baiterArray: manager.baiterArray)
                     
                 }
 //                else if manager.gameState == .gameover {

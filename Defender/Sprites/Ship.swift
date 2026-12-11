@@ -7,6 +7,7 @@
 
 import Foundation
 import Combine
+import CoreGraphics
 
 final class Ship: SwiftUISprite, Moveable, Animatable {
 
@@ -133,6 +134,29 @@ final class Ship: SwiftUISprite, Moveable, Animatable {
                 getTile(name: "Ship", xPos: i, width: 64, height: 32)!
             )
         }
+    }
+    
+    func radarPosition(
+        offset: CGFloat,
+        screenLeftOnRadar: CGFloat,
+        radarSize: CGSize,
+        worldPositionX: CGFloat
+    ) -> CGPoint {
+
+        guard let metrics else { return .zero }
+
+        let radarScale = radarSize.width / metrics.worldWidth
+        let cameraWorldX = offset * metrics.pixelWidth
+
+        var x = screenLeftOnRadar
+            + (worldPositionX - cameraWorldX) * radarScale
+        
+        x = x.truncatingRemainder(dividingBy: radarSize.width)
+
+        if x < 0 {
+            x += radarSize.width
+        }
+        return CGPoint(x: x, y: 0)
     }
 }
 
